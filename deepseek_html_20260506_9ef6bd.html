@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎵 Новые музыкальные релизы</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #eee;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+            background: linear-gradient(45deg, #f6d365, #fda085);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .subtitle {
+            text-align: center;
+            color: #aaa;
+            margin-bottom: 30px;
+            font-size: 0.95rem;
+        }
+        .search-box {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+            gap: 10px;
+        }
+        .search-box input {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            width: 300px;
+            font-size: 1rem;
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+            backdrop-filter: blur(10px);
+            outline: none;
+            transition: all 0.3s;
+        }
+        .search-box input::placeholder {
+            color: #ccc;
+        }
+        .search-box input:focus {
+            background: rgba(255,255,255,0.25);
+            box-shadow: 0 0 15px rgba(246,211,101,0.3);
+        }
+        .search-box button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            background: linear-gradient(45deg, #f6d365, #fda085);
+            color: #1a1a2e;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .search-box button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(246,211,101,0.4);
+        }
+        .search-box button:active {
+            transform: scale(0.95);
+        }
+        .genre-buttons {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        .genre-btn {
+            padding: 10px 20px;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 25px;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+        .genre-btn:hover {
+            background: rgba(255,255,255,0.2);
+            border-color: #f6d365;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .genre-btn.active {
+            background: linear-gradient(45deg, #f6d365, #fda085);
+            border-color: transparent;
+            color: #1a1a2e;
+            font-weight: bold;
+        }
+        .loader {
+            text-align: center;
+            padding: 40px;
+            font-size: 1.2rem;
+            color: #f6d365;
+            display: none;
+        }
+        .loader.visible {
+            display: block;
+        }
+        .loader::after {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f6d365;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-left: 10px;
+            vertical-align: middle;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: rgba(255,255,255,0.08);
+            border-radius: 15px;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.4);
+            border-color: rgba(246,211,101,0.3);
+        }
+        .card-artwork {
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+            background: #222;
+        }
+        .card-info {
+            padding: 15px;
+        }
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .card-artist {
+            color: #f6d365;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+        .card-date {
+            color: #aaa;
+            font-size: 0.8rem;
+        }
+        .card-genre {
+            display: inline-block;
+            background: rgba(246,211,101,0.2);
+            color: #f6d365;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            margin-top: 8px;
+        }
+        .error-message {
+            text-align: center;
+            color: #ff6b6b;
+            padding: 40px;
+            font-size: 1.1rem;
+            display: none;
+        }
+        .error-message.visible {
+            display: block;
+        }
+        .empty-message {
+            text-align: center;
+            color: #aaa;
+            padding: 40px;
+            font-size: 1.1rem;
+            display: none;
+        }
+        .empty-message.visible {
+            display: block;
+        }
+        .rate-limit-warning {
+            background: rgba(255,107,107,0.2);
+            border: 1px solid #ff6b6b;
+            color: #ff6b6b;
+            padding: 10px 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+            display: none;
+        }
+        .rate-limit-warning.visible {
+            display: block;
+        }
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #666;
+            font-size: 0.8rem;
+        }
+        footer a {
+            color: #f6d365;
+            text-decoration: none;
+        }
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+            .search-box {
+                flex-direction: column;
+                align-items: center;
+            }
+            .search-box input {
+                width: 100%;
+                max-width: 300px;
+            }
+            .results-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎵 Новые музыкальные релизы</h1>
+        <p class="subtitle">Свежие альбомы из iTunes Store. Данные предоставлены бесплатным API Apple.</p>
+
+        <div class="rate-limit-warning" id="rateLimitWarning">
+            ⚠️ Слишком много запросов. Пожалуйста, подождите минуту перед следующим поиском.
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Поиск релизов..." />
+            <button id="searchBtn">🔍 Искать</button>
+        </div>
+
+        <div class="genre-buttons">
+            <button class="genre-btn active" data-genre="pop">🎤 Поп</button>
+            <button class="genre-btn" data-genre="rock">🎸 Рок</button>
+            <button class="genre-btn" data-genre="hip hop">🎧 Хип-Хоп</button>
+            <button class="genre-btn" data-genre="electronic">🎹 Электроника</button>
+        </div>
+
+        <div class="loader" id="loader">Загрузка релизов</div>
+        <div class="error-message" id="errorMessage"></div>
+        <div class="empty-message" id="emptyMessage">Ничего не найдено. Попробуйте изменить поисковый запрос.</div>
+
+        <div class="results-grid" id="resultsGrid"></div>
+    </div>
+
+    <footer>
+        Данные предоставлены <a href="https://affiliate.itunes.apple.com/resources/documentation/itunes-store-web-service-search-api/" target="_blank">iTunes Search API</a>. 
+        Этот API бесплатный и не требует ключа.
+    </footer>
+
+    <script>
+        (function() {
+            // Состояние приложения
+            let lastRequestTime = 0;
+            const MIN_REQUEST_INTERVAL = 3000; // 3 секунды между запросами (защита от превышения лимита)
+            let currentGenre = 'pop';
+
+            // DOM-элементы
+            const searchInput = document.getElementById('searchInput');
+            const searchBtn = document.getElementById('searchBtn');
+            const genreButtons = document.querySelectorAll('.genre-btn');
+            const resultsGrid = document.getElementById('resultsGrid');
+            const loader = document.getElementById('loader');
+            const errorMessage = document.getElementById('errorMessage');
+            const emptyMessage = document.getElementById('emptyMessage');
+            const rateLimitWarning = document.getElementById('rateLimitWarning');
+
+            // Функция для форматирования даты
+            function formatDate(dateString) {
+                if (!dateString) return 'Дата неизвестна';
+                try {
+                    const date = new Date(dateString);
+                    return date.toLocaleDateString('ru-RU', {
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric'
+                    });
+                } catch (e) {
+                    return dateString;
+                }
+            }
+
+            // Функция для создания карточки релиза
+            function createCard(item) {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.onclick = () => {
+                    if (item.collectionViewUrl) {
+                        window.open(item.collectionViewUrl, '_blank');
+                    }
+                };
+
+                const artworkUrl = item.artworkUrl100 
+                    ? item.artworkUrl100.replace('100x100bb', '600x600bb') 
+                    : 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect fill="%23333" width="100" height="100"/><text x="50" y="55" text-anchor="middle" fill="%23888" font-size="14">No Cover</text></svg>';
+
+                card.innerHTML = `
+                    <img class="card-artwork" src="${artworkUrl}" alt="${item.collectionName || 'Обложка'}" loading="lazy" />
+                    <div class="card-info">
+                        <div class="card-title" title="${item.collectionName || 'Без названия'}">${item.collectionName || 'Без названия'}</div>
+                        <div class="card-artist">${item.artistName || 'Неизвестный исполнитель'}</div>
+                        <div class="card-date">📅 ${formatDate(item.releaseDate)}</div>
+                        ${item.primaryGenreName ? `<span class="card-genre">${item.primaryGenreName}</span>` : ''}
+                    </div>
+                `;
+                return card;
+            }
+
+            // Функция для отображения результатов
+            function displayResults(results) {
+                resultsGrid.innerHTML = '';
+                
+                if (!results || results.length === 0) {
+                    emptyMessage.classList.add('visible');
+                    return;
+                }
+
+                emptyMessage.classList.remove('visible');
+                
+                results.forEach(item => {
+                    if (item.wrapperType === 'collection' && item.collectionName) {
+                        resultsGrid.appendChild(createCard(item));
+                    }
+                });
+
+                if (resultsGrid.children.length === 0) {
+                    emptyMessage.classList.add('visible');
+                }
+            }
+
+            // Функция для выполнения запроса к API
+            async function fetchReleases(query) {
+                const now = Date.now();
+                const timeSinceLastRequest = now - lastRequestTime;
+
+                // Проверка на превышение лимита
+                if (timeSinceLastRequest < MIN_REQUEST_INTERVAL) {
+                    rateLimitWarning.classList.add('visible');
+                    setTimeout(() => {
+                        rateLimitWarning.classList.remove('visible');
+                    }, 3000);
+                    return;
+                }
+
+                rateLimitWarning.classList.remove('visible');
+                lastRequestTime = now;
+
+                // Показываем загрузчик
+                loader.classList.add('visible');
+                errorMessage.classList.remove('visible');
+                emptyMessage.classList.remove('visible');
+                resultsGrid.innerHTML = '';
+
+                try {
+                    // iTunes Search API URL с параметрами
+                    const url = `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=music&entity=album&limit=20&sort=recent`;
+                    
+                    const response = await fetch(url);
+
+                    if (!response.ok) {
+                        throw new Error(`Ошибка HTTP: ${response.status}`);
+                    }
+
+                    const data = await response.json();
+                    
+                    if (data.resultCount === 0) {
+                        emptyMessage.classList.add('visible');
+                    } else {
+                        displayResults(data.results);
+                    }
+                } catch (error) {
+                    console.error('Ошибка при получении данных:', error);
+                    errorMessage.textContent = `⚠️ Не удалось загрузить данные. ${error.message}`;
+                    errorMessage.classList.add('visible');
+                } finally {
+                    loader.classList.remove('visible');
+                }
+            }
+
+            // Обработчик поиска
+            function handleSearch() {
+                const query = searchInput.value.trim();
+                if (query) {
+                    fetchReleases(query);
+                } else {
+                    // Если поле пустое, показываем релизы по текущему жанру
+                    fetchReleases(currentGenre);
+                }
+            }
+
+            // Обработчики событий
+            searchBtn.addEventListener('click', handleSearch);
+            searchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    handleSearch();
+                }
+            });
+
+            // Обработчики для жанровых кнопок
+            genreButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    // Обновляем активную кнопку
+                    genreButtons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+
+                    // Обновляем текущий жанр и делаем запрос
+                    currentGenre = btn.dataset.genre;
+                    searchInput.value = ''; // Очищаем поле поиска
+                    fetchReleases(currentGenre);
+                });
+            });
+
+            // Загружаем начальные данные при открытии страницы
+            window.addEventListener('DOMContentLoaded', () => {
+                fetchReleases('pop'); // Начальный жанр
+            });
+        })();
+    </script>
+</body>
+</html>
